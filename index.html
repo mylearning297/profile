@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manav Nayak — Lead Data Engineer &amp; Cloud Data Architect. Databricks Lakehouse, Azure, PySpark, governance and platform automation.">
+  <meta name="theme-color" content="#f8fafc">
+  <title>Manav Nayak | Lead Data Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- tokens ---------- */
+    :root {
+      --bg: #f7f9fc; --bg-soft: #eef3f9; --card: #ffffff; --surface: rgba(255,255,255,.72);
+      --ink: #10202f; --muted: #5b6b7c; --line: #dfe7ef;
+      --brand: #2563eb; --brand-2: #0e8f9c; --accent: #e08600;
+      --ok: #16a34a; --shadow: 0 14px 34px rgba(20,38,60,.08);
+      --nav: rgba(247,249,252,.78);
+      --sp: clamp(46px, 5.4vw, 74px);
+    }
+    [data-theme="dark"] {
+      --bg: #070d18; --bg-soft: #0c1526; --card: #0f1a2b; --surface: rgba(15,26,43,.72);
+      --ink: #e9f2fb; --muted: #9fb0c4; --line: #22334d;
+      --brand: #60a5fa; --brand-2: #2dd4bf; --accent: #fbbf24;
+      --ok: #34d399; --shadow: 0 18px 44px rgba(0,0,0,.34);
+      --nav: rgba(7,13,24,.8);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--bg); overflow-x: hidden;
+      font-family: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.55;
+      -webkit-font-smoothing: antialiased; transition: background .3s, color .3s;
+    }
+    body::before, body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%; }
+    body::before { width: 36rem; height: 36rem; top: -15rem; right: -13rem; background: radial-gradient(circle, color-mix(in srgb, var(--brand) 17%, transparent), transparent 68%); }
+    body::after { width: 30rem; height: 30rem; bottom: -14rem; left: -12rem; background: radial-gradient(circle, color-mix(in srgb, var(--brand-2) 13%, transparent), transparent 68%); }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3 { line-height: 1.06; letter-spacing: -.045em; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: min(1140px, calc(100% - 40px)); margin-inline: auto; }
+    section { padding-block: var(--sp); scroll-margin-top: 84px; }
+
+    /* ---------- nav ---------- */
+    .progress { position: fixed; inset: 0 auto auto 0; height: 2px; width: 0; z-index: 30; background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+    .nav { position: sticky; top: 0; z-index: 20; background: var(--nav); backdrop-filter: blur(16px); border-bottom: 1px solid transparent; transition: border-color .25s; }
+    .nav.stuck { border-bottom-color: var(--line); }
+    .nav-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .mark { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.04em; white-space: nowrap; }
+    .mark-symbol { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 10px; color: #fff; font: 500 .78rem "DM Mono", monospace; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 5px 14px color-mix(in srgb, var(--brand) 32%, transparent); }
+    .nav-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: .8rem; font-weight: 700; white-space: nowrap; transition: color .2s, background .2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a.current { color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, transparent); }
+    .icon-button { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--ink); cursor: pointer; font-size: .95rem; transition: transform .2s, border-color .2s; }
+    .icon-button:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .sun { display: none; } [data-theme="dark"] .sun { display: block; } [data-theme="dark"] .moon { display: none; }
+
+    /* ---------- shared bits ---------- */
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--brand); font: 500 .72rem "DM Mono", monospace; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 11px; font-size: .86rem; font-weight: 800; transition: transform .2s, box-shadow .2s, border-color .2s, background .2s; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { color: var(--bg); background: var(--ink); box-shadow: 0 10px 22px color-mix(in srgb, var(--ink) 20%, transparent); }
+    .button-secondary { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+    .button-secondary:hover { border-color: var(--brand); }
+    .section-top { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+    .section-kicker { color: var(--brand); font: 500 .7rem "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .section-title { margin: 6px 0 0; font-size: clamp(1.85rem, 3vw, 2.6rem); }
+    .section-summary { max-width: 400px; margin: 0; color: var(--muted); font-size: .9rem; }
+    .glass { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+
+    /* ---------- hero ---------- */
+    .hero { padding-block: clamp(48px, 6vw, 84px) clamp(26px, 3vw, 38px); }
+    .hero h1 { max-width: 15ch; margin: 16px 0 18px; font-size: clamp(2.7rem, 6.6vw, 5.4rem); font-weight: 800; letter-spacing: -.062em; }
+    .hero h1 .gradient { background: linear-gradient(100deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-copy { max-width: 62ch; margin: 0; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.14rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 26px; }
+    .signal { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 24px; color: var(--muted); font: .74rem "DM Mono", monospace; }
+    .signal span { display: inline-flex; align-items: center; gap: 8px; }
+    .signal b { color: var(--ink); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent); }
+
+    /* ---------- interactive pipeline ---------- */
+    .flow-section { padding-top: clamp(18px, 2.4vw, 30px); }
+    .flow-board { position: relative; padding: clamp(16px, 2.2vw, 26px); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 6%, var(--card)), var(--card)); }
+    .flow-board::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 30px 30px; -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000, transparent 78%); mask-image: radial-gradient(ellipse at 50% 0%, #000, transparent 78%); }
+    .flow-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-bottom: 18px; }
+    .flow-legend { display: flex; flex-wrap: wrap; gap: 6px 15px; color: var(--muted); font: .66rem "DM Mono", monospace; letter-spacing: .07em; text-transform: uppercase; }
+    .flow-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .flow-legend i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+    .flow-legend span:nth-child(2) i { background: var(--brand-2); }
+    .flow-legend span:nth-child(3) i { background: var(--accent); }
+    .flow-hint { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--brand) 8%, transparent); color: var(--brand); font: .66rem "DM Mono", monospace; letter-spacing: .05em; }
+    .flow-hint i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: ping 2s ease-out infinite; }
+    @keyframes ping { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
+
+    .flow-canvas { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3.8vw, 64px); align-items: start; }
+    .flow-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .flow-link { fill: none; stroke: color-mix(in srgb, var(--brand) 34%, var(--line)); stroke-width: 1.6; stroke-linecap: round; transition: stroke .25s, stroke-width .25s, opacity .25s; }
+    .flow-link.lit { stroke: var(--brand); stroke-width: 2.4; }
+    .flow-canvas.focused .flow-link:not(.lit) { opacity: .3; }
+    .spark { position: absolute; top: 0; left: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px color-mix(in srgb, var(--brand) 75%, transparent); opacity: .75; offset-rotate: 0deg; animation: travel 3.4s linear infinite; }
+    @keyframes travel { from { offset-distance: 0%; opacity: 0; } 12% { opacity: .85; } 88% { opacity: .85; } to { offset-distance: 100%; opacity: 0; } }
+
+    .flow-lane { position: relative; display: grid; gap: 12px; align-content: start; }
+    .lane-head { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font: .64rem "DM Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+    .lane-head b { color: var(--ink); font-size: .78rem; letter-spacing: -.01em; text-transform: none; font-family: Manrope, sans-serif; }
+    .flow-node { position: relative; display: block; width: 100%; min-height: 96px; padding: 14px 15px; text-align: left; color: var(--ink); background: color-mix(in srgb, var(--card) 92%, transparent); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; font: inherit; transition: transform .22s, border-color .22s, box-shadow .22s, opacity .22s; }
+    .flow-node:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); box-shadow: 0 10px 20px color-mix(in srgb, var(--brand) 13%, transparent); }
+    .flow-node::after { content: ""; position: absolute; top: 13px; right: 13px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+    .flow-node[data-tone="platform"]::after { background: var(--brand-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-2) 18%, transparent); }
+    .flow-node[data-tone="outcome"]::after { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+    .flow-node.active { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--card)); box-shadow: 0 12px 26px color-mix(in srgb, var(--brand) 16%, transparent); }
+    .flow-canvas.focused .flow-node:not(.active):not(.linked) { opacity: .42; }
+    .node-kind { display: block; color: var(--brand); font: .6rem "DM Mono", monospace; letter-spacing: .09em; text-transform: uppercase; }
+    .flow-node[data-tone="platform"] .node-kind { color: var(--brand-2); }
+    .flow-node[data-tone="outcome"] .node-kind { color: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+    .node-title { display: block; margin-top: 5px; font-size: .87rem; font-weight: 800; letter-spacing: -.025em; }
+    .node-detail { display: block; margin-top: 4px; color: var(--muted); font-size: .71rem; font-weight: 600; line-height: 1.4; }
+
+    .flow-panel { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 20px 26px; align-items: center; min-height: 132px; margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--card) 80%, transparent); }
+    .panel-kind { color: var(--brand); font: .63rem "DM Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+    .panel-title { margin: 6px 0 6px; font-size: 1.1rem; }
+    .panel-copy { margin: 0; max-width: 62ch; color: var(--muted); font-size: .87rem; }
+    .panel-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .panel-chips span { padding: 4px 9px; border: 1px solid color-mix(in srgb, var(--brand) 20%, var(--line)); border-radius: 7px; background: color-mix(in srgb, var(--brand) 6%, transparent); color: var(--muted); font: .65rem "DM Mono", monospace; }
+    .panel-stat { min-width: 168px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 12%, var(--card)), var(--card)); text-align: right; }
+    .panel-stat b { display: block; font-size: clamp(1.5rem, 3vw, 2.05rem); font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+    .panel-stat small { display: block; margin-top: 7px; color: var(--muted); font-size: .7rem; font-weight: 700; }
+    .panel-stat a { display: inline-block; margin-top: 12px; color: var(--brand); font: .68rem "DM Mono", monospace; }
+    .panel-stat a:hover { text-decoration: underline; }
+    .flow-foot { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 14px; color: var(--muted); font: .67rem "DM Mono", monospace; }
+    .flow-foot b { color: var(--ink); }
+
+    /* ---------- metrics ---------- */
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); }
+    .metric { padding: 30px 24px; border-right: 1px solid var(--line); }
+    .metric:first-child { padding-left: 0; }
+    .metric:last-child { border-right: 0; }
+    .metric-number { display: block; font-size: clamp(1.9rem, 4.2vw, 3rem); font-weight: 800; letter-spacing: -.07em; line-height: 1; }
+    .metric-label { display: block; margin-top: 9px; color: var(--muted); font-size: .75rem; font-weight: 700; }
+
+    /* ---------- about ---------- */
+    .story-grid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 20px; }
+    .intro-card { padding: 28px; }
+    .intro-card p { margin: 0; color: var(--muted); font-size: 1rem; }
+    .intro-card p + p { margin-top: 15px; }
+    .intro-card strong { color: var(--ink); }
+    .focus-card { padding: 28px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 12%, var(--card)), var(--card)); }
+    .focus-card h3 { margin: 0 0 15px; font-size: 1.02rem; }
+    .focus-list { list-style: none; margin: 0; padding: 0; }
+    .focus-list li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .85rem; font-weight: 700; }
+    .focus-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .focus-list span { color: var(--brand); font-family: "DM Mono", monospace; }
+
+    /* ---------- skills ---------- */
+    .toolkit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .skill-card { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); transition: transform .25s, box-shadow .25s, border-color .25s; }
+    .skill-card:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); box-shadow: var(--shadow); }
+    .skill-icon { width: 38px; height: 38px; display: grid; place-items: center; margin-bottom: 15px; border-radius: 11px; background: color-mix(in srgb, var(--brand) 12%, var(--card)); color: var(--brand); font: 500 1rem "DM Mono", monospace; }
+    .skill-card:nth-child(2) .skill-icon, .skill-card:nth-child(5) .skill-icon { color: var(--brand-2); background: color-mix(in srgb, var(--brand-2) 13%, var(--card)); }
+    .skill-card:nth-child(3) .skill-icon, .skill-card:nth-child(6) .skill-icon { color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, var(--card)); }
+    .skill-card h3 { margin: 0 0 6px; font-size: .98rem; }
+    .skill-card p { margin: 0; color: var(--muted); font-size: .8rem; }
+    .skill-matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+    .skill-group { padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .skill-group h3 { margin: 0 0 11px; font-size: .84rem; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tags span { padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--brand) 18%, var(--line)); border-radius: 7px; background: color-mix(in srgb, var(--brand) 5%, transparent); color: var(--muted); font: .65rem "DM Mono", monospace; }
+    .skill-group:nth-child(even) .skill-tags span { border-color: color-mix(in srgb, var(--brand-2) 22%, var(--line)); background: color-mix(in srgb, var(--brand-2) 6%, transparent); }
+
+    /* ---------- experience ---------- */
+    .experience { display: grid; grid-template-columns: 240px 1fr; gap: 44px; }
+    .company-nav { display: grid; gap: 6px; align-content: start; }
+    .company-button { padding: 11px 14px; border: 0; border-left: 2px solid var(--line); background: transparent; color: var(--muted); font: 700 .83rem Manrope, sans-serif; text-align: left; cursor: pointer; transition: .2s; }
+    .company-button:hover, .company-button[aria-selected="true"] { border-left-color: var(--brand); color: var(--brand); background: color-mix(in srgb, var(--brand) 7%, transparent); }
+    .experience-panel[hidden] { display: none; }
+    .experience-panel { animation: appear .35s ease; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+    .job-top { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+    .job-title { margin: 0; font-size: 1.2rem; letter-spacing: -.035em; }
+    .job-meta { margin: 4px 0 18px; color: var(--brand); font: .74rem "DM Mono", monospace; }
+    .job-date { color: var(--muted); font: .74rem "DM Mono", monospace; white-space: nowrap; }
+    .job-points { list-style: none; margin: 0; padding: 0; }
+    .job-points li { position: relative; padding: 11px 0 11px 21px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .87rem; }
+    .job-points li::before { content: "↗"; position: absolute; left: 0; color: var(--brand); font-weight: 800; }
+    .job-points li:last-child { border-bottom: 0; }
+
+    /* ---------- credentials + awards ---------- */
+    .cert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cert { display: flex; justify-content: space-between; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); }
+    .cert-title { margin: 0; font-size: .89rem; line-height: 1.35; }
+    .cert-kind { margin-top: 6px; color: var(--muted); font: .67rem "DM Mono", monospace; }
+    .cert-check { flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--ok) 15%, var(--card)); color: var(--ok); font-weight: 800; font-size: .78rem; }
+    .awards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .award { padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); transition: transform .22s, border-color .22s; }
+    .award:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .award-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--accent) 18%, var(--card)); color: var(--accent); }
+    .award h3 { margin: 13px 0 4px; font-size: .9rem; }
+    .award p { margin: 0; color: var(--muted); font: .66rem "DM Mono", monospace; }
+
+    /* ---------- closing ---------- */
+    .closing { padding-block: clamp(40px, 5vw, 62px); }
+    .closing-card { padding: clamp(32px, 5vw, 58px) clamp(22px, 4vw, 48px); text-align: center; border-radius: 24px; background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 13%, var(--card)), color-mix(in srgb, var(--brand-2) 8%, var(--card))); border: 1px solid var(--line); }
+    .closing-card h2 { max-width: 18ch; margin: 12px auto 0; font-size: clamp(1.9rem, 4.4vw, 3.3rem); letter-spacing: -.055em; }
+    .closing-card .hero-actions { justify-content: center; }
+    .footer { padding: 8px 0 34px; color: var(--muted); font: .7rem "DM Mono", monospace; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 18px; }
+
+    .to-top { position: fixed; right: 20px; bottom: 20px; z-index: 15; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s; }
+    .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    html:not(.js) .reveal { opacity: 1; transform: none; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 1000px) {
+      .skill-matrix { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .flow-canvas { grid-template-columns: 1fr; gap: 26px; }
+      .flow-lane + .flow-lane::before { content: ""; position: absolute; top: -21px; left: 50%; width: 2px; height: 16px; background: linear-gradient(var(--line), var(--brand)); }
+      .flow-panel { grid-template-columns: 1fr; }
+      .panel-stat { text-align: left; }
+      .toolkit { grid-template-columns: repeat(2, 1fr); }
+      .story-grid, .experience { grid-template-columns: 1fr; }
+      .experience { gap: 24px; }
+      .company-nav { grid-template-columns: repeat(2, 1fr); }
+      .company-button { border-left: 0; border-bottom: 2px solid var(--line); }
+      .company-button:hover, .company-button[aria-selected="true"] { border-left: 0; border-bottom-color: var(--brand); }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .metric { padding: 22px 16px; border-bottom: 1px solid var(--line); }
+      .metric:nth-child(2n) { border-right: 0; }
+      .metric:nth-child(3) { padding-left: 0; }
+      .metric:nth-child(n+3) { border-bottom: 0; }
+      .section-top { flex-direction: column; align-items: start; }
+      .awards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 28px, 1140px); }
+      .nav-links { display: none; }
+      .toolkit, .skill-matrix, .cert-grid, .awards-grid { grid-template-columns: 1fr; }
+      .job-top, .footer-inner { flex-direction: column; align-items: start; gap: 6px; }
+      .job-date { white-space: normal; }
+      .company-nav { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .spark { display: none; }
+    }
+    @media print {
+      .nav, .progress, .to-top, .flow-hint, .icon-button, body::before, body::after { display: none !important; }
+      body { background: #fff; color: #000; }
+      section { padding-block: 18px; break-inside: avoid; }
+      .experience-panel[hidden] { display: block !important; }
+      .company-nav { display: none; }
+      .experience { grid-template-columns: 1fr; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .flow-canvas .flow-node { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <nav class="nav" id="nav"><div class="wrap nav-inner">
+    <a class="mark" href="#top"><span class="mark-symbol">MN</span><span>Manav Nayak</span></a>
+    <div class="nav-links">
+      <a href="#pipeline">Pipeline</a><a href="#about">About</a><a href="#skills">Skills</a>
+      <a href="#experience">Experience</a><a href="#credentials">Credentials</a><a href="#awards">Recognition</a>
+    </div>
+    <button class="icon-button" id="theme-toggle" aria-label="Toggle colour theme"><span class="moon">◐</span><span class="sun">☼</span></button>
+  </div></nav>
+
+  <main id="top">
+    <!-- HERO -->
+    <header class="hero wrap">
+      <div class="eyebrow">Lead data engineer · Cloud data architecture</div>
+      <h1>Turning fragmented data into <span class="gradient">durable advantage.</span></h1>
+      <p class="hero-copy">I’m Manav — I design governed, scalable Lakehouse platforms and the automation that makes data teams move faster. 8.6+ years turning ambiguous business goals into measurable data products.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#pipeline">See how I build <span>↓</span></a>
+        <a class="button button-secondary" href="https://www.linkedin.com/in/manavnayak" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+      </div>
+      <div class="signal">
+        <span><i class="dot"></i> Open to the right product challenge</span>
+        <span><b>8.6+ years</b> in enterprise data</span>
+        <span>Based in India · working globally</span>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE PIPELINE -->
+    <section class="flow-section wrap" id="pipeline">
+      <div class="section-top reveal">
+        <div>
+          <div class="section-kicker">Career architecture</div>
+          <h2 class="section-title">My work, drawn as the pipeline it builds.</h2>
+        </div>
+        <p class="section-summary">Every stage below is a real part of my delivery. Select a node to see the stack and the proof behind it.</p>
+      </div>
+
+      <div class="flow-board reveal">
+        <div class="flow-bar">
+          <div class="flow-legend"><span><i></i> sources</span><span><i></i> platform layers</span><span><i></i> outcomes</span></div>
+          <span class="flow-hint"><i></i> click any node</span>
+        </div>
+
+        <div class="flow-canvas" id="flow-canvas">
+          <svg class="flow-links" id="flow-links" aria-hidden="true"></svg>
+
+          <div class="flow-lane">
+            <div class="lane-head"><span>01</span><b>Source</b></div>
+            <button class="flow-node" type="button" id="n-systems" data-tone="source" aria-pressed="false">
+              <span class="node-kind">Ingest ← origin</span><span class="node-title">Enterprise systems</span>
+              <span class="node-detail">SQL Server, SaaS APIs and business apps across 9+ sectors</span>
+            </button>
+            <button class="flow-node" type="button" id="n-streams" data-tone="source" aria-pressed="false">
+              <span class="node-kind">Ingest ← landing</span><span class="node-title">Files, feeds &amp; lakes</span>
+              <span class="node-detail">ADLS and S3 landing zones, batch drops and scheduled feeds</span>
+            </button>
+          </div>
+
+          <div class="flow-lane">
+            <div class="lane-head"><span>02</span><b>Ingest &amp; orchestrate</b></div>
+            <button class="flow-node" type="button" id="n-ingest" data-tone="platform" aria-pressed="false">
+              <span class="node-kind">Platform · ingest</span><span class="node-title">Metadata-driven framework</span>
+              <span class="node-detail">Config-driven ingestion reused across 8 source systems</span>
+            </button>
+            <button class="flow-node" type="button" id="n-orchestrate" data-tone="platform" aria-pressed="false">
+              <span class="node-kind">Platform · automate</span><span class="node-title">Orchestration &amp; CI/CD</span>
+              <span class="node-detail">Job deployment automated with Python, REST APIs and DevOps</span>
+            </button>
+          </div>
+
+          <div class="flow-lane">
+            <div class="lane-head"><span>03</span><b>Transform &amp; trust</b></div>
+            <button class="flow-node" type="button" id="n-transform" data-tone="platform" aria-pressed="false">
+              <span class="node-kind">Platform · transform</span><span class="node-title">Medallion transformation</span>
+              <span class="node-detail">Bronze → Silver → Gold in PySpark and Spark SQL on Databricks</span>
+            </button>
+            <button class="flow-node" type="button" id="n-govern" data-tone="platform" aria-pressed="false">
+              <span class="node-kind">Platform · govern</span><span class="node-title">Governance &amp; quality</span>
+              <span class="node-detail">Unity Catalog, lineage, validation rules and clear ownership</span>
+            </button>
+          </div>
+
+          <div class="flow-lane">
+            <div class="lane-head"><span>04</span><b>Serve &amp; decide</b></div>
+            <button class="flow-node" type="button" id="n-products" data-tone="outcome" aria-pressed="false">
+              <span class="node-kind">Output · products</span><span class="node-title">Analytics &amp; data products</span>
+              <span class="node-detail">Power BI and Tableau on governed semantic models</span>
+            </button>
+            <button class="flow-node" type="button" id="n-outcomes" data-tone="outcome" aria-pressed="false">
+              <span class="node-kind">Output · impact</span><span class="node-title">Business outcomes</span>
+              <span class="node-detail">Faster decisions, lower toil and value leadership can measure</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flow-panel" id="flow-panel" aria-live="polite">
+          <div>
+            <div class="panel-kind" id="panel-kind">Overview</div>
+            <h3 class="panel-title" id="panel-title">A platform, end to end.</h3>
+            <p class="panel-copy" id="panel-copy">Raw systems on the left, decisions on the right, and the engineering that connects them in between. Select any node to inspect that stage — the tools I use, and the result it produced.</p>
+            <div class="panel-chips" id="panel-chips"><span>Databricks</span><span>Azure</span><span>PySpark</span><span>Unity Catalog</span><span>Power BI</span></div>
+          </div>
+          <div class="panel-stat">
+            <b id="panel-stat">8.6+</b>
+            <small id="panel-stat-label">years running platforms like this</small>
+            <a id="panel-link" href="#experience">See the delivery record →</a>
+          </div>
+        </div>
+
+        <div class="flow-foot">
+          <span>RUN STATUS <b>Production-ready</b></span>
+          <span>ORCHESTRATION <b>Architecture · engineering · enablement</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- METRICS -->
+    <section class="wrap" style="padding-block: clamp(30px,3.4vw,44px)">
+      <div class="metrics reveal">
+        <div class="metric"><span class="metric-number" data-count="8.6" data-suffix="+">0</span><span class="metric-label">years of data engineering</span></div>
+        <div class="metric"><span class="metric-number" data-count="800" data-suffix="+">0</span><span class="metric-label">jobs automated at scale</span></div>
+        <div class="metric"><span class="metric-number" data-count="60" data-suffix="%">0</span><span class="metric-label">manual pipeline effort removed</span></div>
+        <div class="metric"><span class="metric-number" data-count="6" data-prefix="$" data-suffix="M">0</span><span class="metric-label">annual client value enabled</span></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="wrap" id="about">
+      <div class="section-top reveal">
+        <div><div class="section-kicker">A quick introduction</div><h2 class="section-title">Architecture with an operator’s mindset.</h2></div>
+      </div>
+      <div class="story-grid reveal">
+        <article class="glass intro-card">
+          <p>I build the data foundations behind reliable analytics and AI-ready products: ingestion, transformation, governance, quality, and the automation that holds it all together.</p>
+          <p>My strength is moving from an ambiguous business goal to a <strong>well-designed, measurable data platform</strong> — then helping teams adopt it at enterprise scale.</p>
+        </article>
+        <aside class="focus-card">
+          <h3>What I optimise for</h3>
+          <ul class="focus-list">
+            <li><span>01</span>Data products people trust</li>
+            <li><span>02</span>Reusable platform patterns</li>
+            <li><span>03</span>Clear ownership and governance</li>
+            <li><span>04</span>Less toil, more delivery</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="wrap" id="skills">
+      <div class="section-top reveal">
+        <div><div class="section-kicker">Capabilities</div><h2 class="section-title">The systems behind the insight.</h2></div>
+        <p class="section-summary">A product-minded engineering toolkit, from raw source data to governed decision-making.</p>
+      </div>
+      <div class="toolkit reveal">
+        <article class="skill-card"><div class="skill-icon">△</div><h3>Lakehouse architecture</h3><p>Medallion patterns, modern warehouses, federation, and scalable domain data products.</p></article>
+        <article class="skill-card"><div class="skill-icon">↯</div><h3>Data engineering</h3><p>Python, PySpark, SQL, ETL/ELT, APIs, orchestration, and resilient transformations.</p></article>
+        <article class="skill-card"><div class="skill-icon">◎</div><h3>Cloud &amp; platforms</h3><p>Databricks, Microsoft Fabric, Azure, AWS, ADF, Glue, ADLS, and S3.</p></article>
+        <article class="skill-card"><div class="skill-icon">✓</div><h3>Quality &amp; governance</h3><p>Unity Catalog, lineage, cataloguing, validation rules, and standards teams can use.</p></article>
+        <article class="skill-card"><div class="skill-icon">⌘</div><h3>Platform automation</h3><p>CI/CD, Git, Azure DevOps, REST APIs, and metadata-driven engineering frameworks.</p></article>
+        <article class="skill-card"><div class="skill-icon">▦</div><h3>Analytics enablement</h3><p>Power BI, Tableau, semantic models, DAX, and executive-ready data experiences.</p></article>
+      </div>
+      <div class="skill-matrix reveal" aria-label="Full skills matrix">
+        <article class="skill-group"><h3>Data engineering</h3><div class="skill-tags"><span>Python</span><span>PySpark</span><span>Spark SQL</span><span>T-SQL</span><span>REST APIs</span><span>Airflow</span><span>SSIS</span><span>ETL / ELT</span></div></article>
+        <article class="skill-group"><h3>Platforms &amp; architecture</h3><div class="skill-tags"><span>Databricks</span><span>Microsoft Fabric</span><span>Snowflake</span><span>Lakehouse Federation</span><span>Medallion</span><span>Modernisation</span></div></article>
+        <article class="skill-group"><h3>Cloud &amp; data services</h3><div class="skill-tags"><span>Azure</span><span>Azure Data Factory</span><span>ADLS Gen2</span><span>AWS Glue</span><span>Amazon S3</span><span>SQL Server</span></div></article>
+        <article class="skill-group"><h3>Analytics &amp; automation</h3><div class="skill-tags"><span>Power BI</span><span>Tableau</span><span>DAX</span><span>Power Apps</span><span>Power Automate</span><span>GitHub Copilot</span></div></article>
+        <article class="skill-group"><h3>Governance &amp; data trust</h3><div class="skill-tags"><span>Unity Catalog</span><span>Alation</span><span>Starburst</span><span>Data quality rules</span><span>Metadata</span><span>Lineage</span></div></article>
+        <article class="skill-group"><h3>Delivery &amp; collaboration</h3><div class="skill-tags"><span>Git</span><span>Bitbucket</span><span>Azure DevOps</span><span>CI/CD</span><span>Jira</span><span>Platform automation</span></div></article>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="wrap" id="experience">
+      <div class="section-top reveal">
+        <div><div class="section-kicker">Experience</div><h2 class="section-title">Building platforms that scale.</h2></div>
+        <p class="section-summary">Select chapters from a career spanning enterprise data, analytics, and modernisation.</p>
+      </div>
+      <div class="experience reveal">
+        <div class="company-nav" role="tablist" aria-label="Work experience">
+          <button class="company-button" type="button" role="tab" id="tab-deloitte-lead" aria-controls="deloitte-lead" aria-selected="true">Deloitte · Lead</button>
+          <button class="company-button" type="button" role="tab" id="tab-deloitte-consultant" aria-controls="deloitte-consultant" aria-selected="false" tabindex="-1">Deloitte · Consultant</button>
+          <button class="company-button" type="button" role="tab" id="tab-fractal" aria-controls="fractal" aria-selected="false" tabindex="-1">Fractal Analytics</button>
+          <button class="company-button" type="button" role="tab" id="tab-accenture" aria-controls="accenture" aria-selected="false" tabindex="-1">Accenture</button>
+        </div>
+        <div>
+          <article class="experience-panel" id="deloitte-lead" role="tabpanel" aria-labelledby="tab-deloitte-lead" tabindex="0">
+            <div class="job-top"><div><h3 class="job-title">Senior Consultant · Data Engineering Lead</h3><p class="job-meta">Deloitte USI</p></div><span class="job-date">2024 — Present</span></div>
+            <ul class="job-points">
+              <li>Architected enterprise Databricks Lakehouse solutions and legacy migrations, helping unlock $6M in annual client value.</li>
+              <li>Led an 8-person engineering team delivering data modernisation across ingestion, governance, orchestration, and quality.</li>
+              <li>Created reusable metadata-driven ingestion and transformation frameworks for 8 source systems, cutting pipeline-build effort by 50–60%.</li>
+              <li>Automated delivery workflows for 800+ Databricks jobs using Python, REST APIs, Git, Azure DevOps, and Bitbucket.</li>
+            </ul>
+          </article>
+          <article class="experience-panel" id="deloitte-consultant" role="tabpanel" aria-labelledby="tab-deloitte-consultant" tabindex="0" hidden>
+            <div class="job-top"><div><h3 class="job-title">Consultant · Data Engineering, Analytics &amp; BI</h3><p class="job-meta">Deloitte USI</p></div><span class="job-date">2021 — 2024</span></div>
+            <ul class="job-points">
+              <li>Built scalable pipelines with Python, Databricks, Microsoft Fabric, and Azure across raw-to-mart data layers.</li>
+              <li>Delivered 15+ Power BI and Tableau dashboards connecting diverse cloud, enterprise, and SaaS data sources.</li>
+              <li>Administered 25+ Power BI workspaces across development, test, and production — refreshes, gateways, and capacity.</li>
+              <li>Partnered with stakeholders across 9+ sectors to make enterprise reporting more useful for leadership.</li>
+            </ul>
+          </article>
+          <article class="experience-panel" id="fractal" role="tabpanel" aria-labelledby="tab-fractal" tabindex="0" hidden>
+            <div class="job-top"><div><h3 class="job-title">Consultant · Power Platform &amp; BI/ETL</h3><p class="job-meta">Fractal Analytics</p></div><span class="job-date">2021</span></div>
+            <ul class="job-points">
+              <li>Led delivery of a client-facing Power BI solution integrated with SharePoint and Databricks.</li>
+              <li>Built Databricks ETL workflows and dependable daily and weekly refresh schedules.</li>
+              <li>Delivered 5+ Power BI reports, 10+ Power Apps, and 25+ Power Automate flows for self-service analytics.</li>
+            </ul>
+          </article>
+          <article class="experience-panel" id="accenture" role="tabpanel" aria-labelledby="tab-accenture" tabindex="0" hidden>
+            <div class="job-top"><div><h3 class="job-title">Software Engineer · BI &amp; ETL Developer</h3><p class="job-meta">Accenture</p></div><span class="job-date">2017 — 2021</span></div>
+            <ul class="job-points">
+              <li>Developed and maintained SSIS pipelines for enterprise extraction, cleansing, integration, and warehouse processing.</li>
+              <li>Prepared migration specifications and analysed business logic for 30 SSIS packages moving to Informatica.</li>
+              <li>Owned Power BI development and administration alongside data-layer design across 60+ stored procedures.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDENTIALS -->
+    <section class="wrap" id="credentials">
+      <div class="section-top reveal">
+        <div><div class="section-kicker">Credentials</div><h2 class="section-title">Validated for modern data work.</h2></div>
+      </div>
+      <div class="cert-grid reveal">
+        <article class="cert"><div><h3 class="cert-title">Databricks Certified: Data Engineer Professional</h3><div class="cert-kind">DATABRICKS · 2026–2028</div></div><span class="cert-check">✓</span></article>
+        <article class="cert"><div><h3 class="cert-title">Microsoft Certified: Power Platform Developer Associate</h3><div class="cert-kind">MICROSOFT · 2023–PRESENT</div></div><span class="cert-check">✓</span></article>
+        <article class="cert"><div><h3 class="cert-title">Microsoft Certified: Power BI Data Analyst Associate</h3><div class="cert-kind">MICROSOFT · 2023–PRESENT</div></div><span class="cert-check">✓</span></article>
+        <article class="cert"><div><h3 class="cert-title">Microsoft Certified: Azure Fundamentals</h3><div class="cert-kind">MICROSOFT · 2020–PRESENT</div></div><span class="cert-check">✓</span></article>
+      </div>
+    </section>
+
+    <!-- AWARDS -->
+    <section class="wrap" id="awards">
+      <div class="section-top reveal">
+        <div><div class="section-kicker">Recognition</div><h2 class="section-title">Consistently recognised for delivery.</h2></div>
+        <p class="section-summary">Awards earned across complex client delivery, engineering ownership, and high-impact execution.</p>
+      </div>
+      <div class="awards-grid reveal">
+        <article class="award"><div class="award-icon">✦</div><h3>Outstanding Performance Award</h3><p>DELOITTE · OCT 2025</p></article>
+        <article class="award"><div class="award-icon">✦</div><h3>Outstanding Performance Award</h3><p>DELOITTE · FEB 2025</p></article>
+        <article class="award"><div class="award-icon">✦</div><h3>Applause Award</h3><p>DELOITTE · JUL 2024</p></article>
+        <article class="award"><div class="award-icon">✦</div><h3>Outstanding Performance Award</h3><p>DELOITTE · OCT 2023</p></article>
+        <article class="award"><div class="award-icon">✦</div><h3>Applause Award</h3><p>DELOITTE · OCT 2022</p></article>
+        <article class="award"><div class="award-icon">✦</div><h3>ACE Award</h3><p>ACCENTURE · OCT 2020</p></article>
+      </div>
+    </section>
+
+    <!-- CLOSING -->
+    <section class="closing wrap">
+      <div class="closing-card reveal">
+        <div class="section-kicker">Next chapter</div>
+        <h2>Interested in building a data platform people love to use?</h2>
+        <div class="hero-actions">
+          <a class="button button-primary" href="https://www.linkedin.com/in/manavnayak" target="_blank" rel="noreferrer">Connect on LinkedIn ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap"><div class="footer-inner">
+    <span>© <span id="year"></span> Manav Nayak</span>
+    <span>Designed for clarity · built for impact</span>
+  </div></footer>
+
+  <button class="icon-button to-top" id="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script>
+  document.documentElement.classList.add('js');
+  (function () {
+    'use strict';
+    const root = document.documentElement;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- theme ---------- */
+    const saved = localStorage.getItem('manav-theme');
+    root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const paintMeta = () => {
+      document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'dark' ? '#070d18' : '#f8fafc';
+    };
+    paintMeta();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('manav-theme', root.dataset.theme);
+      paintMeta();
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---------- reveal + metric counters ---------- */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visible');
+        if (e.target.classList.contains('metrics')) countUp();
+        io.unobserve(e.target);
+      });
+    }, { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    function countUp() {
+      document.querySelectorAll('[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count);
+        const decimals = target % 1 ? 1 : 0;
+        const pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+        if (reduceMotion) { el.textContent = pre + target.toFixed(decimals) + suf; return; }
+        const start = performance.now(), dur = 1100;
+        const draw = (now) => {
+          const p = Math.min((now - start) / dur, 1);
+          el.textContent = pre + (target * (1 - Math.pow(1 - p, 3))).toFixed(decimals) + suf;
+          if (p < 1) requestAnimationFrame(draw);
+        };
+        requestAnimationFrame(draw);
+      });
+    }
+
+    /* ---------- experience tabs ---------- */
+    const tabs = Array.from(document.querySelectorAll('.company-button'));
+    function selectTab(tab, focus) {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        selectTab(tabs[(i + step + tabs.length) % tabs.length], true);
+      });
+    });
+
+    /* ---------- scroll progress, nav state, scrollspy, back-to-top ---------- */
+    const nav = document.getElementById('nav');
+    const bar = document.getElementById('progress');
+    const toTop = document.getElementById('to-top');
+    const links = Array.from(document.querySelectorAll('.nav-links a'));
+    const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const max = document.body.scrollHeight - innerHeight;
+        bar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+        nav.classList.toggle('stuck', y > 8);
+        toTop.classList.toggle('show', y > 600);
+        let active = -1;
+        sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= 120) active = i; });
+        links.forEach((a, i) => a.classList.toggle('current', i === active));
+        ticking = false;
+      });
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+
+    /* ---------- interactive pipeline ---------- */
+    const canvas = document.getElementById('flow-canvas');
+    const svg = document.getElementById('flow-links');
+    const nodes = Array.from(canvas.querySelectorAll('.flow-node'));
+
+    const EDGES = [
+      ['n-systems', 'n-ingest'], ['n-streams', 'n-ingest'],
+      ['n-ingest', 'n-orchestrate'], ['n-ingest', 'n-transform'], ['n-orchestrate', 'n-transform'],
+      ['n-transform', 'n-govern'], ['n-transform', 'n-products'], ['n-govern', 'n-products'],
+      ['n-products', 'n-outcomes']
+    ];
+
+    const DETAIL = {
+      'n-systems': {
+        kind: '01 · Source', title: 'Enterprise systems',
+        copy: 'Where the data actually lives: SQL Server estates, business applications, SharePoint and SaaS APIs — each with its own schema, refresh window and owner. I map them, agree the contract, and make onboarding a repeatable step instead of a project.',
+        chips: ['SQL Server', 'REST APIs', 'SaaS connectors', 'SharePoint', 'Flat files'],
+        stat: '9+', statLabel: 'industry sectors supported', link: '#experience', linkLabel: 'See the delivery record →'
+      },
+      'n-streams': {
+        kind: '01 · Source', title: 'Files, feeds & lakes',
+        copy: 'Landing zones on ADLS Gen2 and Amazon S3 take batch drops and scheduled feeds, then normalise them into one Delta-shaped ingestion contract — so downstream code never cares where a file came from.',
+        chips: ['ADLS Gen2', 'Amazon S3', 'Delta Lake', 'Parquet', 'AWS Glue'],
+        stat: '3', statLabel: 'clouds in play — Azure, AWS, Fabric', link: '#skills', linkLabel: 'Browse the toolkit →'
+      },
+      'n-ingest': {
+        kind: '02 · Platform · ingest', title: 'Metadata-driven ingestion',
+        copy: 'One configurable framework instead of one pipeline per table. New sources are onboarded by configuration, which is what took pipeline-build effort down by 50–60% and made the platform something a team can extend without me.',
+        chips: ['Python', 'PySpark', 'Azure Data Factory', 'Config-driven', 'Reusable framework'],
+        stat: '50–60%', statLabel: 'less pipeline build effort', link: '#experience', linkLabel: 'How it was delivered →'
+      },
+      'n-orchestrate': {
+        kind: '02 · Platform · automate', title: 'Orchestration & CI/CD',
+        copy: 'Deployment as code: job definitions, dependencies and promotion across environments driven by Python and the Databricks REST APIs, wired into Git, Azure DevOps and Bitbucket. Releases became routine rather than events.',
+        chips: ['Databricks REST API', 'Azure DevOps', 'Git', 'Bitbucket', 'CI/CD'],
+        stat: '800+', statLabel: 'Databricks jobs automated', link: '#experience', linkLabel: 'How it was delivered →'
+      },
+      'n-transform': {
+        kind: '03 · Platform · transform', title: 'Medallion transformation',
+        copy: 'Bronze → Silver → Gold on Databricks: raw history preserved, business rules applied once, and curated marts modelled for the questions people actually ask. Batch and incremental patterns, written in PySpark and Spark SQL.',
+        chips: ['Databricks', 'PySpark', 'Spark SQL', 'Delta', 'Medallion', 'Microsoft Fabric'],
+        stat: '3', statLabel: 'curated layers, raw → mart', link: '#skills', linkLabel: 'Browse the toolkit →'
+      },
+      'n-govern': {
+        kind: '03 · Platform · govern', title: 'Governance & quality',
+        copy: 'Trust is a feature. Unity Catalog for access and lineage, Alation for discovery, validation rules at the boundaries, and workspace administration that keeps environments, gateways and capacity predictable.',
+        chips: ['Unity Catalog', 'Lineage', 'Alation', 'Starburst', 'Data quality rules'],
+        stat: '25+', statLabel: 'Power BI workspaces administered', link: '#credentials', linkLabel: 'See credentials →'
+      },
+      'n-products': {
+        kind: '04 · Output · products', title: 'Analytics & data products',
+        copy: 'The layer people see: governed semantic models feeding Power BI and Tableau, tuned refreshes, and reports built with the decision — not the dataset — as the starting point.',
+        chips: ['Power BI', 'Tableau', 'DAX', 'Semantic models', 'Power Automate'],
+        stat: '15+', statLabel: 'BI products delivered', link: '#experience', linkLabel: 'See the delivery record →'
+      },
+      'n-outcomes': {
+        kind: '04 · Output · impact', title: 'Business outcomes',
+        copy: 'What the platform is for. Legacy modernisation and Lakehouse architecture that unlocked $6M in annual client value, an 8-person team delivering against it, and engineering practices that outlast any single project.',
+        chips: ['$6M annual value', '8-person team led', 'Modernisation', 'Enablement'],
+        stat: '$6M', statLabel: 'annual client value unlocked', link: '#awards', linkLabel: 'See recognition →'
+      }
+    };
+
+    const OVERVIEW = {
+      kind: 'Overview', title: 'A platform, end to end.',
+      copy: 'Raw systems on the left, decisions on the right, and the engineering that connects them in between. Select any node to inspect that stage — the tools I use, and the result it produced.',
+      chips: ['Databricks', 'Azure', 'PySpark', 'Unity Catalog', 'Power BI'],
+      stat: '8.6+', statLabel: 'years running platforms like this', link: '#experience', linkLabel: 'See the delivery record →'
+    };
+
+    const panel = {
+      kind: document.getElementById('panel-kind'),
+      title: document.getElementById('panel-title'),
+      copy: document.getElementById('panel-copy'),
+      chips: document.getElementById('panel-chips'),
+      stat: document.getElementById('panel-stat'),
+      statLabel: document.getElementById('panel-stat-label'),
+      link: document.getElementById('panel-link')
+    };
+
+    function renderPanel(d) {
+      panel.kind.textContent = d.kind;
+      panel.title.textContent = d.title;
+      panel.copy.textContent = d.copy;
+      panel.chips.replaceChildren(...d.chips.map((c) => {
+        const s = document.createElement('span'); s.textContent = c; return s;
+      }));
+      panel.stat.textContent = d.stat;
+      panel.statLabel.textContent = d.statLabel;
+      panel.link.textContent = d.linkLabel;
+      panel.link.setAttribute('href', d.link);
+    }
+
+    const neighbours = (id) => new Set(
+      EDGES.filter((e) => e[0] === id || e[1] === id).map((e) => (e[0] === id ? e[1] : e[0]))
+    );
+
+    let activeId = null;
+    let paths = [];
+
+    function paint(id) {
+      const near = id ? neighbours(id) : null;
+      canvas.classList.toggle('focused', Boolean(id));
+      nodes.forEach((n) => {
+        n.classList.toggle('active', n.id === id);
+        n.classList.toggle('linked', Boolean(near && near.has(n.id)));
+        n.setAttribute('aria-pressed', String(n.id === id));
+      });
+      paths.forEach((p) => {
+        p.el.classList.toggle('lit', Boolean(id) && (p.from === id || p.to === id));
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener('click', () => {
+        if (activeId === node.id) { activeId = null; paint(null); renderPanel(OVERVIEW); return; }
+        activeId = node.id;
+        paint(activeId);
+        renderPanel(DETAIL[node.id]);
+      });
+      node.addEventListener('mouseenter', () => { if (!activeId) paint(node.id); });
+      node.addEventListener('mouseleave', () => { if (!activeId) paint(null); });
+      node.addEventListener('focus', () => { if (!activeId) paint(node.id); });
+      node.addEventListener('blur', () => { if (!activeId) paint(null); });
+    });
+    canvas.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeId) { activeId = null; paint(null); renderPanel(OVERVIEW); }
+    });
+
+    /* connector geometry — recomputed from live element boxes */
+    const NS = 'http://www.w3.org/2000/svg';
+    const compact = matchMedia('(max-width: 860px)');
+    const supportsOffset = CSS.supports && CSS.supports('offset-path', 'path("M0 0 L1 1")');
+
+    function pathFor(a, b, box) {
+      const A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
+      if (B.left - A.right > 14) {
+        const x1 = A.right - box.left, y1 = A.top + A.height / 2 - box.top;
+        const x2 = B.left - box.left - 7, y2 = B.top + B.height / 2 - box.top;
+        const c = Math.max(26, (x2 - x1) * .5);
+        return `M${x1} ${y1} C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
+      }
+      const x1 = A.left + A.width / 2 - box.left, y1 = A.bottom - box.top;
+      const x2 = B.left + B.width / 2 - box.left, y2 = B.top - box.top - 6;
+      const c = Math.max(10, (y2 - y1) * .5);
+      return `M${x1} ${y1} C${x1} ${y1 + c} ${x2} ${y2 - c} ${x2} ${y2}`;
+    }
+
+    function draw() {
+      svg.replaceChildren();
+      canvas.querySelectorAll('.spark').forEach((s) => s.remove());
+      paths = [];
+      if (compact.matches) return;             // vertical stack uses CSS connectors
+
+      const box = canvas.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+
+      const defs = document.createElementNS(NS, 'defs');
+      defs.innerHTML = '<marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>';
+      svg.appendChild(defs);
+
+      EDGES.forEach(([from, to], i) => {
+        const a = document.getElementById(from), b = document.getElementById(to);
+        if (!a || !b) return;
+        const d = pathFor(a, b, box);
+        const el = document.createElementNS(NS, 'path');
+        el.setAttribute('d', d);
+        el.setAttribute('class', 'flow-link');
+        el.setAttribute('marker-end', 'url(#flow-arrow)');
+        svg.appendChild(el);
+        paths.push({ el, from, to });
+
+        if (supportsOffset && !reduceMotion) {
+          const spark = document.createElement('span');
+          spark.className = 'spark';
+          spark.style.offsetPath = `path('${d}')`;
+          spark.style.animationDelay = (i * .38).toFixed(2) + 's';
+          canvas.appendChild(spark);
+        }
+      });
+      paint(activeId);
+    }
+
+    let raf = 0;
+    const scheduleDraw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+    new ResizeObserver(scheduleDraw).observe(canvas);
+    addEventListener('resize', scheduleDraw);
+    compact.addEventListener('change', scheduleDraw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleDraw);
+    addEventListener('load', scheduleDraw);
+    draw();
+  })();
+  </script>
+</body>
+</html>
